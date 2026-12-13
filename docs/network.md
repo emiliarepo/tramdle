@@ -36,6 +36,14 @@ names and HSL's Swedish translations. Coordinates average the distinct platforms
 in the selected trips. This puzzle snapshot omits timetables, variant services,
 walking distances and live disruptions.
 
+For trams and light rail, each direction also includes an array of HSL stop
+codes in the same order as the calls. The most frequent platform sequence
+for the selected pattern wins. When a terminus has two consecutive calls,
+the importer uses the last for boarding and the first for arrivals.
+The map groups departures by code. For instance, Palkkatilanportti H0629
+serves lines 2, 7, 11 and 13 towards Pasila, while H0630 serves 2 and 7
+towards Eläintarha. The shared name remains the transfer point.
+
 ## Weekend service
 
 The `weekend` export keeps the same 21 line IDs and modes as `network`. The

@@ -5,7 +5,7 @@ import argparse
 import csv
 import io
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from itertools import groupby
 from pathlib import Path
@@ -130,6 +130,21 @@ def selected_stops(feed, stops, served):
     return result
 
 
+def platform_codes(trips, stops):
+    """Keep actual tram platform codes in order, even at shared names."""
+    def sequence(trip):
+        codes = []
+        for _, group in groupby(trip, key=lambda sid: stop_name(stops[sid]["stop_name"])):
+            # At a double call use the boarding platform for the first stop,
+            # the arrival platform for the last, as at Koirasaaret.
+            platform = list(group)[0 if codes else -1]
+            codes.append(stops[platform].get("stop_code", ""))
+        return tuple(codes)
+
+    counts = Counter(sequence(trip) for trip in trips)
+    return list(min(counts, key=lambda seq: (-counts[seq], seq)))
+
+
 def build_network(feed, day, *, weekend=False):
     info = next(rows(feed, "feed_info"))
     as_of = date.fromisoformat(info["feed_version"].split()[0])
@@ -143,6 +158,7 @@ def build_network(feed, day, *, weekend=False):
     served = set()
     for line, route_type in LINE_TYPES.items():
         patterns = []
+        codes = []
         directions = ("0",) if line in ("I", "P") else ("0", "1")
         for direction in directions:
             by_pattern = candidates[line, direction]
@@ -151,12 +167,16 @@ def build_network(feed, day, *, weekend=False):
             # Frequency first: M2 has occasional longer trips from Kivenlahti.
             best = min(by_pattern, key=lambda p: (-len(by_pattern[p]), -len(p), p))
             patterns.append(list(best))
+            if route_type in ("0", "900"):
+                codes.append(platform_codes(by_pattern[best], stops))
             for platforms in by_pattern[best]:
                 served.update(platforms)
             total = sum(map(len, by_pattern.values()))
             print(f"{line:>2} {direction}  {len(by_pattern[best]):3}/{total:3} trips  "
                   f"{len(best):2} stops  {best[0]} → {best[-1]}")
         lines[line] = {"mode": MODES[route_type], "patterns": patterns}
+        if codes:
+            lines[line]["platforms"] = codes
     return {"asOf": as_of.isoformat(), "stops": selected_stops(feed, stops, served), "lines": lines}
 
 
