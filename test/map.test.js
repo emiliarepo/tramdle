@@ -75,6 +75,19 @@ for (const puzzle of [weekday, weekend]) {
     }
   });
 
+  test(`${name} railway runs straight through the Ilmala tram interchange`, () => {
+    const { trace, stations } = layout(puzzle);
+    const ilmala = stations.get('Ilmala');
+    const { points } = trace('E', ['Pasila', 'Huopalahti']);
+    const i = points.indexOf(ilmala);
+    assert.ok(i > 0 && i < points.length - 1);
+    const before = points[i - 1], after = points[i + 1];
+    assert.ok(before.x > ilmala.x && ilmala.x > after.x);
+    assert.ok(before.y > ilmala.y && ilmala.y > after.y);
+    assert.equal(trace('9', ['Uutiskatu', 'Ilmala']).points.at(-1), ilmala);
+    assert.ok(!ilmala.calls.includes('E'));
+  });
+
   test(`${name} stop arrows follow the schedule in the permitted direction`, () => {
     const { stations, corridors, trace } = layout(puzzle);
     const calls = [...stations.values()].flatMap(stop => stop.restrictions);

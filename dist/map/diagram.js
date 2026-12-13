@@ -88,8 +88,8 @@ export function diagram(weekend) {
   track('13 11', 'Esterinportti', [-20, -92], [-25, -92], [-29, -88],
     [-29, -82, 'Maistraatintori', 'w', 1], [-29, -76], [-23, -70], [-14, -70, 'Palkkatilanportti', 'e', 1]);
   track('11 13 2 7', 'Palkkatilanportti', [-14, -72], [-8, -78], 'Pasila').shift = .5;
-  track('9', 'Esterinportti', [-14, -96, 'Eevanmäki', 'e'], [-14, -100], [-18, -104],
-    [-21, -104, 'Uutiskatu', 's'], [-28, -104, 'Ilmala', 'w', 0]);
+  track('9', 'Esterinportti', [-14, -95, 'Eevanmäki', 'e'], [-14, -97],
+    [-21, -104, 'Uutiskatu', 'sw'], [-25, -108], [-25, -118, 'Ilmala', 'ne', 0]);
   track('7 2', 'Palkkatilanportti', [-14, -68], [-17, -65, 'Eläintarha', 's', 1]);
   track('9', 'Asemapäällikönkatu', [16, -75, 'Jämsänkatu', 'sw'], [19, -72],
     [19, -69, 'Pasilan konepaja', 'w'], [19, -64, 'Kotkankatu', 'w'],
@@ -173,7 +173,10 @@ export function diagram(weekend) {
     [-220, -2], [-228, -10, 'Espoonlahti', 'ne'], [-233, -15], [-237, -15, 'Kivenlahti', 'w', 0]);
 
   track('A E I P K', 'Rautatientori', 'Pasila');
-  track('A E I P', 'Pasila', [-4, -82], [-4, -98], [-14, -108], [-24, -108], 'Ilmala', [-33, -109], [-33, -118], [-38, -123],
+  // Both branches leave Pasila on the same axis. Tram 9 meets the
+  // western diagonal at Ilmala without bending the railway.
+  const fork = [0, -93];
+  track('A E I P', 'Pasila', fork, 'Ilmala', [-30, -123],
     [-55, -123, 'Huopalahti', 'sw', 0]);
   track('A E', 'Huopalahti', [-73, -123, 'Valimo', 'n'], [-92, -123, 'Pitäjänmäki', 'n'],
     [-115, -123, 'Mäkkylä', 'n'], [-139, -123, 'Leppävaara', 'nw', 0]);
@@ -181,7 +184,7 @@ export function diagram(weekend) {
     [-176, -123, 'Kauniainen', 'n'], [-188, -123, 'Koivuhovi', 's'],
     [-199, -123, 'Tuomarila', 'n'], [-210, -123, 'Espoo', 's', 0],
     [-223, -123, 'Kauklahti', 'w', 1]);
-  track('I P K', 'Pasila', [0, -93], [9, -102, 'Käpylä', 'se', 1], [16, -109],
+  track('I P K', 'Pasila', fork, [9, -102, 'Käpylä', 'se', 1], [16, -109],
     [16, -123, 'Oulunkylä', 'se', 0], [16, -133, 'Pukinmäki'], [16, -143, 'Malmi', 'e', 0],
     [16, -153, 'Tapanila'], [16, -163, 'Puistola'], [16, -173, 'Tikkurila', 'e', 0],
     [16, -183, 'Hiekkaharju', 'e', 1]);
