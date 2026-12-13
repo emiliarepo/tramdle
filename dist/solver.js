@@ -50,6 +50,21 @@ export function createSolver(network) {
     }
   }
 
+  // A transfer can happen anywhere along a common stretch, but it has to
+  // change the journey. If either line already makes both legs in sequence,
+  // changing between them would only pad the number of transfers.
+  function diverge(a, b) {
+    if (a.line === b.line) return false;
+    for (const ride of direct[a.from][b.to] ?? []) {
+      if (ride.line !== a.line && ride.line !== b.line) continue;
+      if (ride.path.length !== a.path.length + b.path.length - 1) continue;
+      if (ride.visited !== (a.visited | b.visited)) continue;
+      if (a.path.every((id, i) => ride.path[i] === id) &&
+          b.path.every((id, i) => ride.path[i + a.path.length - 1] === id)) return false;
+    }
+    return true;
+  }
+
   function routes(from, to, count = 3) {
     const start = index.get(from);
     const end = index.get(to);
@@ -75,7 +90,7 @@ export function createSolver(network) {
     } else if (count === 2) {
       for (const first of outgoing[start]) {
         for (const last of direct[first.to][end] ?? []) {
-          if (first.line !== last.line && !(first.visited & last.afterBoarding)) {
+          if (!(first.visited & last.afterBoarding) && diverge(first, last)) {
             consider(first, last);
           }
         }
@@ -88,11 +103,15 @@ export function createSolver(network) {
         const connections = direct[first.to];
         for (const last of incoming[end]) {
           const middleLegs = connections[last.from];
-          if (!middleLegs || first.line === last.line || (first.visited & last.visited)) continue;
+          if (!middleLegs || (first.visited & last.visited)) continue;
           for (const middle of middleLegs) {
             if (middle.line === first.line || middle.line === last.line) continue;
             if (first.visited & middle.afterBoarding) continue;
             if (middle.visited & last.afterBoarding) continue;
+            // Returning to a line is allowed only with an express shortcut.
+            if (first.line === last.line && !middleLegs.some(ride =>
+              ride.line === first.line && ride.path.length > middle.path.length)) continue;
+            if (!diverge(first, middle) || !diverge(middle, last)) continue;
             consider(first, middle, last);
           }
         }

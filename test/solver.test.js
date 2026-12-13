@@ -51,13 +51,30 @@ test('keeps the cheapest variant, resolves ties by stop ID, and sorts by cost th
   assert.deepEqual(createSolver(fixture(patterns)).routes('s', 't', 1), expected);
 });
 
-test('allows parallel transfers and keeps every distinct line order once', () => {
+test('a change must do more than switch between identical service', () => {
   const path = ['s', 'x', 'y', 'z', 't'];
   const { routes } = createSolver(fixture({ C: [path], B: [path], A: [path] }));
-  const orders = ['ABC', 'ACB', 'BAC', 'BCA', 'CAB', 'CBA'];
-  assert.deepEqual(routes('s', 't'), orders.map(order => ({
-    lines: [...order], legs: [['s', 'x'], ['x', 'y'], ['y', 'z', 't']], stops: 4,
-  })));
+  assert.deepEqual(routes('s', 't', 2), []);
+  assert.deepEqual(routes('s', 't'), []);
+  const fork = createSolver(fixture({
+    A: [['s', 'x', 'y', 'a']], B: [['b', 'x', 'y', 'z']], C: [['z', 't']],
+  }));
+  assert.deepEqual(fork.routes('s', 't'), [
+    { lines: ['A', 'B', 'C'], legs: [['s', 'x'], ['x', 'y', 'z'], ['z', 't']], stops: 4 },
+  ]);
+});
+
+test('a local line can be reboarded after taking an express shortcut', () => {
+  const { routes } = createSolver(fixture({
+    local: [['s', 'x', 'a', 'y', 't']],
+    fast: [['s', 'x', 'y', 't']],
+    shortcut: [['x', 'y']],
+    slow: [['x', 'a', 'y']],
+  }));
+  // The fast line already covers the whole journey, so changing from
+  // local to fast just for its middle stretch is redundant.
+  assert.ok(routes('s', 't').some(r => r.lines.join() === 'local,shortcut,local'));
+  assert.ok(!routes('s', 't').some(r => r.lines.join() === 'fast,slow,fast'));
 });
 
 test('minimizes the whole trip even if the best first transfer is farther away', () => {
