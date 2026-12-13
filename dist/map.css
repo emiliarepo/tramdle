@@ -6,6 +6,8 @@
   --map-sea: #d3effa;
   --map-park: #e6f4ea;
   --map-muted: #cbd9df;
+  --map-context: #556e7a;
+  --map-context-dot: #7898a7;
   --map-text: #31485b;
   --map-halo: #ffffffeb;
 }
@@ -14,6 +16,8 @@
   --map-sea: #0c2435;
   --map-park: #1b4545;
   --map-muted: #365363;
+  --map-context: #a4bbca;
+  --map-context-dot: #7898aa;
   --map-halo: #173144de;
   --map-text: #dbe8f1;
 }
@@ -49,6 +53,20 @@
   background: var(--paper);
   box-shadow: 0 2px 6px #14344521;
 }
+.map-return {
+  position: absolute;
+  top: .6rem;
+  left: .6rem;
+  padding: .5rem .85rem;
+  gap: .48rem;
+  min-height: 2.45rem;
+  border-radius: .75rem;
+  font-size: .9rem;
+  background: var(--paper);
+  color: var(--green);
+  box-shadow: 0 2px 6px #14344521;
+}
+.map-return[hidden] { display: none }
 .map-controls button, .direction button {
   width: 2.45rem;
   height: 2.45rem;

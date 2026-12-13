@@ -6,6 +6,23 @@ export function bounds(stops) {
   return { left: Math.min(...x), right: Math.max(...x), top: Math.min(...y), bottom: Math.max(...y) };
 }
 
+// Test both box axes and the segment normal. A long stretch can still be
+// visible while both ends are outside the viewport.
+export function crosses(box, { a, z, pad = 0 }) {
+  const x = box.x + box.w / 2, y = box.y + box.h / 2;
+  const w = box.w / 2 + pad, h = box.h / 2 + pad;
+  if (Math.abs(a.px + z.px - 2 * x) > 2 * w + Math.abs(a.px - z.px)) return false;
+  if (Math.abs(a.py + z.py - 2 * y) > 2 * h + Math.abs(a.py - z.py)) return false;
+  const nx = z.py - a.py, ny = a.px - z.px;
+  return Math.abs((x - a.px) * nx + (y - a.py) * ny) <= Math.abs(nx) * w + Math.abs(ny) * h;
+}
+
+export function routeVisible(sections, width, height) {
+  const frame = { x: 14, y: 14, w: width - 28, h: height - 28 };
+  return sections.some(({ points }) => points.some((z, i) =>
+    i > 0 && crosses(frame, { a: points[i - 1], z })));
+}
+
 // The overview normally includes central Helsinki for orientation. For two
 // nearby stops, zoom past that view so the letter pins remain distinct.
 // Reserve the controls' column only when a marked stop would fall under it.

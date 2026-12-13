@@ -44,6 +44,7 @@ export function mountMap(root, puzzle, trip) {
   root.innerHTML = `<div class="map-surface">
     <canvas tabindex="0" role="img" aria-label="${text('Helsinki network. Use arrow keys to pan and + or − to zoom.',
       'Helsingin linjasto. Liiku nuolinäppäimillä ja zoomaa näppäimillä + ja −.')}"></canvas>
+    <button class="map-return" data-map="recenter" hidden>${icon('reset', 17)}<span></span></button>
     <div class="map-controls">
       ${mapControl('in', 'add', text('Zoom in', 'Lähennä'))}
       ${mapControl('out', 'minus', text('Zoom out', 'Loitonna'))}
@@ -63,7 +64,9 @@ export function mountMap(root, puzzle, trip) {
   const search = $('.stop-search input');
   const list = $('.map-list');
   const tip = $('.map-tip');
-  const view = createRailView($('canvas'), puzzle, showStop, showLine, hover);
+  const recenter = $('.map-return');
+  const view = createRailView($('canvas'), puzzle, showStop, showLine, hover,
+    away => { recenter.hidden = !away; });
 
   function hover(stop) {
     if (!stop) {
@@ -87,6 +90,7 @@ export function mountMap(root, puzzle, trip) {
   function home() {
     search.value = '';
     if (trip) {
+      recenter.querySelector('span').textContent = text('Show trip', 'Näytä reitti');
       view.show({ sections: trip.legs.map((path, i) => ({ path, id: trip.lines[i] })) });
       content(`<div class="map-trip">${trip.legs.map((path, i) =>
         `${row(path[0])}<div>${routeButton(trip.lines[i])} ${stopsLabel(path.length - 1)}</div>`).join('')}
@@ -141,6 +145,7 @@ export function mountMap(root, puzzle, trip) {
     search.blur();
     const { patterns, mode } = data.lines[id];
     const path = patterns[direction];
+    recenter.querySelector('span').textContent = text('Show line ', 'Näytä linja ') + lineName(id, puzzle);
     view.show({ sections: [{ path, id }] });
     const target = patterns.length > 1 ? path.at(-1) : id === 'I' ? 'Tikkurila' : 'Myyrmäki';
     const label = patterns.length > 1 ? text('Towards', 'Suunta') : text('Via', 'Kautta');
@@ -191,6 +196,10 @@ export function mountMap(root, puzzle, trip) {
     else if (route) showLine(route, Number(dir) || 0, button.dataset.via);
     else if (map === 'home') home();
     else if (map === 'fit') view.fit();
+    else if (map === 'recenter') {
+      view.recenter();
+      $('canvas').focus({ preventScroll: true });
+    }
     else if (map === 'in') view.zoom(1.55);
     else if (map === 'out') view.zoom(1 / 1.55);
     else if (map === 'expand' || map === 'collapse') {

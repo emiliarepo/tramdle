@@ -4,7 +4,7 @@ import { checkGuess, localDay, puzzleFor } from '../dist/game.js';
 import { createSolver } from '../dist/solver.js';
 import { platformsAt, platformIndex, boarding, oneWay } from '../dist/directions.js';
 import { layout } from '../dist/map/layout.js';
-import { camera } from '../dist/map/camera.js';
+import { camera, routeVisible } from '../dist/map/camera.js';
 import { days } from '../dist/days.js';
 import { prepareTrack } from '../dist/map/tracks.js';
 import { findStops } from '../dist/map.js';
@@ -12,6 +12,15 @@ import { findStops } from '../dist/map.js';
 const sunday = localDay(Date.parse('2026-12-13T10:00:00Z'));
 const weekend = puzzleFor(sunday);
 const weekday = puzzleFor(sunday + 1);
+
+test('panning away restores the network only after the route leaves the frame', () => {
+  const segment = (x, y, u, v) => ({ points: [{ px: x, py: y }, { px: u, py: v }] });
+  const outside = segment(-100, 110, 110, -100);
+  assert.equal(routeVisible([outside], 300, 240), false);
+  assert.equal(routeVisible([segment(0, 3, 310, 3)], 300, 240), false);
+  assert.equal(routeVisible([outside, segment(-15, 60, 350, 60)], 300, 240), true);
+  assert.equal(routeVisible([segment(-50, -50, 350, 350)], 300, 240), true);
+});
 
 test('every daily map keeps the two pins clear of each other and the controls', () => {
   const service = [layout(weekday), layout(weekend)];

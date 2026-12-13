@@ -1,54 +1,120 @@
-// A deliberately simplified shoreline in schematic coordinates. The bays,
-// parks and islands are orientation cues and have no bearing on the solver.
-const water = [
-  // West harbour, the peninsula and the archipelago.
-  'M-5000 620H-2180l126-126q19-19 42-19h84l292-292h103l46 46v112h88V136l-46-46V-36l98-98v-157l36-36v-308q0-24 18-42l97-97h50l54 54v130l-73 73v112l-55 55v58l55 55v88l57 57h35v-34l38-38h70v158l-47 47v67l-63 63v74l35 35v66l54 54h175l31-31V395l36-36v-58l42-42v232l62 62v75l44 44h98l58-58h111l52-52h218l132-132V291l53-53h166V124h409l63-63h100l115 115h215l74-74h4000v2600h-11000Z',
-  // Vanhankaupunginlahti and the eastern shore, with a narrow approach
-  // to the inner harbour between Hakaniemi and Kruununhaka.
-  'M1560 530H407V303l56-56v-68l-40-40V79l60-60v-62l-52-52h-41l-35-35h-78l-60-60H94l-30 30H23l-39-39v-58l45-45h44l32 32v28l-24 24h152l45 45h78l29-29h69l55-55v-103l33-33h64l26 26v77l37 37h45v-75l-22-22v-52l56-56v-89l57-57v-60l-88-88v-112l-70-70v-131l52-52h88l64 64v115l90 90v111l-76 76v83l40 40h45v142l-48 48v80l102 102h171l153 153h201Z',
-  'M-175-344l48-48h39l27 27v45l42 42v38l-28 28v49l-39 39h-53l-36-36v-56l20-20v-54l-20-20Z',
-  'M-615 72l23-23h50v81l-45 45h-28Z',
-];
-const islands = [
-  'M-1142 45v-90l49-49h52l52 52v83l-67 67h-32Z',
-  'M-870 434v-97l59-59h45v107l-52 52Z',
-  'M-976-344l49-49h41l28 28v111l-57 57h-47l-14-14Z',
-  'M769-458l29-29h54l40 40v50l-50 50h-38l-35-35Z',
-  'M788-255l39-39h32l36 36v42l-45 45h-26l-36-36Z',
-  'M688-87l31-31h38l22 22v31l-23 23h-35l-33-33Z',
-  'M816-102l18-18h34l21 21v19l-15 15h-31l-27-27Z',
-  'M416 134l43-43h142l37-37h163l72 72h122l45 45-37 37H774l-33 33h-49l-56-56H456Z',
-  'M508 412l39-39h59v36l-47 47h-34l-17-17Z',
-  'M647 524l46-46h43l43 43v49l-34 34h-62l-36-36Z',
-  'M935-354l61-61h255l78 78h200l109 109v235h-441l-73-73h-106l-83-83Z',
-  'M-2120 487h123l83 83v110h-206Z',
-];
-const parks = [
-  'M-300-1193l61-61h76l56 56v83l-45 45v83l-81 81h-43l-29-29v-82l32-32v-89Z',
-  'M-376-607l37-37h46l65 65v37l-39 39h-47l-62-62Z',
-  'M-221-425l41-41h90l35 35v64l-38 38h-89l-39-39Z',
-  'M12-543l37-37h39l25 25v55l-47 47H32l-20-20Z',
-  'M276 358l66 66v34l-55 55h-93l-27-27v-47l81-81Z',
-  'M465-942l69-69h83l44 44v71l-40 40h-94l-62-62Z',
-  'M-169-68v-65l38-38h24l21 21v102h-63Z',
-  'M68-104l44-44h68l46 46v22l-46 46h-60l-52-52Z',
+import { grid } from './diagram.js';
+
+// Use the same absolute coordinates as the tracks. Each section runs from
+// west to east, so moving a quay cannot displace the rest of the coast.
+export const water = [
+  [
+    // Espoo, from Kivenlahti to the Otaniemi peninsula.
+    [-2000, 9], [-253, 9], [-243, -1], [-243, -15], [-247, -19], [-247, -29],
+    [-241, -35], [-236, -35], [-236, -29], [-241, -24], [-241, -9], [-225, 7],
+    [-225, 14], [-217, 14], [-210, 7], [-201, 7], [-197, 3], [-197, -3],
+    [-193, -7], [-187, -7], [-187, 2], [-181, 8], [-172, 8], [-172, -1],
+    [-165, -8], [-152, -8], [-145, -1], [-145, 7], [-138, 14], [-128, 14],
+    [-121, 7], [-121, -17], [-127, -23], [-133, -23], [-137, -27],
+    // Laajalahti, Munkkiniemi and Seurasaarenselkä.
+    [-137, -61], [-126, -72], [-116, -72], [-108, -64], [-108, -44],
+    [-101, -37], [-92, -37], [-84, -45], [-74, -45], [-68, -39], [-68, -31],
+    [-61, -24], [-61, -18], [-68, -11], [-85, -11], [-94, -2],
+    // Ruoholahti canal, Jätkäsaari piers and the West Harbour channel.
+    [-94, 12], [-90, 16], [-76, 16], [-76, 21], [-91, 21], [-96, 26],
+    [-96, 38], [-100, 42], [-100, 54], [-90, 54], [-85, 59], [-78, 59],
+    [-78, 64], [-64, 64], [-64, 38], [-57, 38], [-57, 57], [-53, 61],
+    // Eira, Kaivopuisto, the South Harbour and Kruununhaka.
+    [-53, 65], [-38, 65], [-30, 57], [-14, 57], [-9, 62], [12, 62],
+    [16, 58], [31, 58], [42, 47], [42, 27], [48, 21], [52, 21], [52, 9],
+    [46, 3], [46, -8], [39, -15], [31, -15], [26, -20], [14, -20],
+    // Pitkäsilta, Kaisaniemenlahti and Eläintarhanlahti.
+    [11, -17], [6, -17], [3, -20], [3, -29], [8, -29], [11, -26],
+    [11, -23], [15, -22], [28, -22], [31, -19], [48, -19], [52, -23],
+    // Merihaka, the Kalasatama shore and the tip of Nihti.
+    [52, -30], [49, -33], [49, -38], [55, -38], [60, -33], [60, -25],
+    [65, -20], [73, -20], [76, -23], [76, -32], [74, -34], [74, -58],
+    // Vanhankaupunginlahti and the coast below Herttoniemi.
+    [79, -63], [79, -71], [69, -81], [63, -81], [58, -86], [58, -101],
+    [67, -110], [78, -110], [92, -96], [92, -85], [100, -77], [100, -69],
+    [91, -60], [91, -45], [97, -39], [102, -39], [106, -43], [111, -43],
+    [116, -38], [124, -38], [131, -45], [131, -53], [134, -56], [134, -45],
+    [137, -42], [150, -42], [156, -48], [167, -48], [182, -33], [2000, -33],
+    [2000, 2000], [-2000, 2000],
+  ],
+  // Töölönlahti, between the railway and Mannerheimintie.
+  [[-21, -32], [-14, -39], [-9, -39], [-4, -34], [-4, -18], [-9, -13],
+    [-14, -13], [-19, -18], [-19, -26], [-21, -28]],
 ];
 
-const layers = [[parks, 'map-park', 32], [water, 'map-sea', 24], [islands, 'map-land', 20]];
+export const islands = [
+  // Koivusaari, Lauttasaari and Seurasaari.
+  [[-118, -4], [-114, -8], [-111, -5], [-111, 6], [-114, 9], [-118, 5]],
+  [[-109, -6], [-104, -11], [-99, -11], [-96, -8], [-96, 13], [-101, 18],
+    [-101, 24], [-106, 29], [-112, 23], [-112, 15], [-109, 12]],
+  [[-86, -31], [-80, -37], [-76, -33], [-76, -22], [-81, -17], [-86, -22]],
+  // Katajanokka and the islands beyond South Harbour.
+  [[55, 10], [60, 5], [72, 5], [75, 2], [92, 2], [100, 10], [106, 10],
+    [106, 17], [102, 21], [87, 21], [83, 25], [74, 25], [69, 20], [55, 20]],
+  [[56, 38], [61, 33], [67, 33], [67, 40], [62, 45], [56, 45]],
+  [[61, 62], [68, 55], [75, 55], [79, 59], [79, 66], [70, 75], [61, 75]],
+  [[80, 52], [87, 45], [93, 45], [97, 49], [97, 57], [89, 65], [83, 65], [83, 58]],
+  // Kulosaari, Korkeasaari and Laajasalo. Leave water between bridgeheads.
+  [[78, -50], [83, -55], [87, -55], [87, -39], [82, -34], [78, -38]],
+  [[80, -26], [84, -30], [89, -25], [89, -15], [84, -10], [80, -14]],
+  [[94, -26], [103, -35], [112, -35], [117, -30], [129, -30], [139, -40],
+    [148, -40], [154, -34], [154, -19], [143, -8], [131, -8], [121, 2],
+    [112, 2], [106, -4], [100, -4], [94, -10]],
+  [[61, -9], [67, -15], [72, -15], [72, -9], [65, -2], [61, -2]],
+  [[-132, 31], [-124, 23], [-120, 27], [-120, 37], [-126, 43], [-132, 37]],
+  [[-40, 77], [-36, 73], [-29, 73], [-25, 77], [-30, 82], [-40, 82]],
+];
+
+const parks = [
+  // Central Park, Eläintarha and the smaller parks around the centre.
+  [[-42, -178], [-29, -178], [-22, -171], [-22, -148], [-30, -140], [-30, -128],
+    [-24, -122], [-24, -107], [-31, -100], [-37, -106], [-37, -131], [-46, -140], [-46, -174]],
+  [[-39, -82], [-34, -87], [-29, -82], [-29, -69], [-18, -58], [-18, -50],
+    [-26, -50], [-35, -59], [-35, -72], [-39, -76]],
+  [[-24, -39], [-19, -44], [-10, -44], [-6, -40], [-6, -31], [-24, -22]],
+  [[-18, -16], [-12, -22], [-6, -16], [-6, -6], [-18, -6]],
+  [[3, -14], [10, -14], [17, -7], [12, -2], [3, -2]],
+  [[13, 54], [21, 46], [29, 46], [33, 50], [28, 55], [13, 55]],
+  [[4, -57], [10, -63], [16, -57], [16, -49], [4, -49]],
+  [[-61, -37], [-54, -44], [-48, -44], [-48, -22], [-55, -15], [-61, -15]],
+  [[-78, -61], [-64, -61], [-58, -55], [-63, -50], [-78, -50]],
+  [[-131, -107], [-123, -107], [-115, -99], [-115, -88], [-122, -81], [-131, -81]],
+  [[42, -94], [51, -103], [55, -99], [55, -85], [50, -80], [42, -80]],
+  [[92, -113], [101, -113], [111, -103], [111, -83], [104, -83], [92, -95]],
+];
+
+// Round corners inside the two adjacent edges. Unlike a thick outline this
+// keeps narrow channels open without expanding water onto the platforms.
+function outline(vertices) {
+  const path = new Path2D();
+  for (const [i, [x, y]] of vertices.entries()) {
+    function towards(index) {
+      const [a, b] = vertices[(index + vertices.length) % vertices.length];
+      const t = Math.min(.4, 2.4 / Math.hypot(a - x, b - y));
+      return [grid * (x + (a - x) * t), grid * (y + (b - y) * t)];
+    }
+    const start = towards(i - 1);
+    if (i === 0) path.moveTo(...start);
+    else path.lineTo(...start);
+    path.quadraticCurveTo(x * grid, y * grid, ...towards(i + 1));
+  }
+  path.closePath();
+  return path;
+}
+
 let shapes;
 export function coast(ctx, scale, cx, cy, width, height, color) {
-  shapes ??= layers.map(([paths, key, stroke]) => [paths.map(d => new Path2D(d)), key, stroke]);
+  shapes ??= [
+    ['map-park', parks.map(outline)],
+    ['map-sea', water.map(outline)],
+    ['map-land', islands.map(outline)],
+  ];
   ctx.save();
   ctx.translate(width / 2 - cx * scale, height / 2 - cy * scale);
   ctx.scale(scale, scale);
-  ctx.lineJoin = 'round';
-  for (const [paths, key, stroke] of shapes) {
-    ctx.fillStyle = ctx.strokeStyle = color(key);
-    ctx.lineWidth = stroke;
-    for (const path of paths) {
-      ctx.fill(path);
-      ctx.stroke(path);
-    }
+  for (const [key, paths] of shapes) {
+    ctx.fillStyle = color(key);
+    for (const path of paths) ctx.fill(path);
   }
   ctx.restore();
 }

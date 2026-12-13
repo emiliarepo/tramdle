@@ -1,12 +1,12 @@
 import { layout } from './layout.js';
-import { bounds, camera } from './camera.js';
+import { bounds, camera, routeVisible } from './camera.js';
 import { coast } from './coast.js';
 import { drawLabels } from './labels.js';
 import { prepareTrack, drawStops, drawTracks } from './tracks.js';
 
 const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 
-export function createRailView(canvas, puzzle, select, selectLine, hover) {
+export function createRailView(canvas, puzzle, select, selectLine, hover, setAway) {
   const { from, to } = puzzle;
   const { stations, corridors, trace } = layout(puzzle);
   const points = [...new Set(corridors.flatMap(b => b.points))];
@@ -17,7 +17,7 @@ export function createRailView(canvas, puzzle, select, selectLine, hover) {
   const style = getComputedStyle(canvas);
   const color = key => style.getPropertyValue('--' + key).trim();
   let view = {}, width, height, minZoom, scale, cx, cy, frame, manual = false;
-  let labels = [], focus, selected, markers, hovered = null;
+  let labels = [], visible = [], focus, selected, markers, hovered = null;
 
   function highlight(stop) {
     if (stop === hovered) return;
@@ -91,16 +91,20 @@ export function createRailView(canvas, puzzle, select, selectLine, hover) {
     cy = clamp(cy, all.top, all.bottom);
     ctx.clearRect(0, 0, width, height);
     for (const point of points) Object.assign(point, project(point.x, point.y));
-    const visible = stops.filter(s => {
+    visible = stops.filter(s => {
       const gap = markers.has(s.id) ? 12 : 2;
       return s.px >= gap && s.px <= width - gap && s.py >= gap && s.py <= height - gap;
     });
     coast(ctx, scale, cx, cy, width, height, color);
-    const widths = drawTracks(ctx, corridors, focus, scale, color);
-    const boxes = drawStops(ctx, visible, selected, markers, widths, scale, color);
+    const away = !!focus && !routeVisible(focus, width, height);
+    setAway(away);
+    const active = away ? null : focus;
+    const calls = away ? null : selected;
+    const widths = drawTracks(ctx, corridors, active, scale, color);
+    const boxes = drawStops(ctx, visible, calls, markers, widths, scale, color);
     labels = drawLabels(ctx, {
-      width, height, scale, color, stops: visible, markers, selected, pitch: widths.pitch,
-      corridors: focus ?? corridors, boxes, project, puzzle,
+      width, height, scale, color, stops: visible, markers, selected: calls, pitch: widths.pitch,
+      corridors: active ?? corridors, background: corridors, away, boxes, project, puzzle,
     });
   }
 
@@ -108,8 +112,8 @@ export function createRailView(canvas, puzzle, select, selectLine, hover) {
     const label = labels.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
     if (label) return label.id ? stations.get(label.id) : label;
     let closest, radius = 14;
-    for (const s of stops) {
-      if (selected && !selected.has(s.id) && !markers.has(s.id)) continue;
+    for (const s of visible) {
+      if (!s.rx) continue;
       const dist = Math.hypot(s.px - x, s.py - y);
       if (dist < radius) {
         closest = s;
@@ -188,7 +192,7 @@ export function createRailView(canvas, puzzle, select, selectLine, hover) {
   observer.observe(canvas);
   resize();
   return {
-    show, zoom, fit: () => fit(),
+    show, zoom, fit: () => fit(), recenter: () => show(view),
     destroy() {
       observer.disconnect();
       cancelAnimationFrame(frame);
