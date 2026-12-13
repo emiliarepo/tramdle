@@ -27,7 +27,10 @@ test('the snapshot contains exactly the requested lines and their full direction
   for (const [mode, group] of Object.entries(expected)) {
     for (const [id, lengths] of Object.entries(group)) {
       const { patterns } = lines[id];
-      assert.deepEqual(Object.keys(lines[id]).sort(), ['mode', 'patterns']);
+      if (mode === 'tram' || mode === 'light') {
+        assert.deepEqual(lines[id].platforms.map(codes => codes.length), lengths);
+        for (const code of lines[id].platforms.flat()) assert.match(code, /^[HEV]\d{4}$/);
+      }
       assert.equal(lines[id].mode, mode, id);
       assert.deepEqual(patterns.map(p => p.length), lengths, id);
       if (patterns.length === 2) {

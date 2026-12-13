@@ -1,0 +1,14 @@
+{
+  "name": "Tramdle · Helsinki",
+  "short_name": "Tramdle",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f7fa",
+  "theme_color": "#bbe8f8",
+  "icons": [
+    { "src": "art/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "art/apple.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "art/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

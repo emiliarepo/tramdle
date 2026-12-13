@@ -5,7 +5,8 @@
   "type": "module",
   "description": "A daily Helsinki rail puzzle.",
   "scripts": {
-    "start": "python3 -m http.server 4180 --bind 127.0.0.1 --directory dist",
+    "start": "python3 scripts/serve.py",
+    "generate": "node scripts/generate-days.js",
     "test": "node --test test/*.test.js"
   },
   "engines": { "node": ">=20" }
