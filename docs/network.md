@@ -10,8 +10,15 @@ Save that archive locally as `hsl.zip`. From the repository root, run these comm
 
 ```sh
 python3 scripts/import_hsl.py hsl.zip --date 2026-12-14
-node --test test/network.test.js
+python3 scripts/import_hsl.py hsl.zip --weekend
+node --test test/network.test.js test/weekend.test.js
 ```
+
+The second command generates [the weekend module](../dist/weekend.js) for Sunday,
+13 December 2026. It compares the result with the weekday module from the same
+feed and imports that module at runtime. Both tests run offline without the ZIP.
+
+## Weekday service
 
 The importer applies the service calendar and exceptions for Monday, 14 December.
 It counts whole trips in stop sequence order for each line and direction. The most
@@ -28,3 +35,17 @@ visits to Pasila on each ring train. Aliases include alternate Finnish platform
 names and HSL's Swedish translations. Coordinates average the distinct platforms
 in the selected trips. This puzzle snapshot omits timetables, variant services,
 walking distances and live disruptions.
+
+## Weekend service
+
+The `weekend` export keeps the same 21 line IDs and modes as `network`. The
+importer selects 1T and 5T under IDs `1` and `5`, excluding the single Sunday trip
+on each plain route. Both trams serve Länsiterminaali 2. The other 19 lines
+reuse their weekday patterns. The 40 selected patterns cover 3,000 of 3,187
+Sunday trips on the selected routes. Repeating the weekend import with
+`--date 2026-12-12` and `--date 2026-12-19` gave identical patterns and stops
+on both Saturdays.
+
+The 227 weekend stops include Hietalahti and Kalevankatu in place of
+Perämiehenkatu, Tahitinkatu and Telakkakatu. Eiran sairaala keeps its alias
+and uses the coordinates of the platforms still served.
