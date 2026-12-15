@@ -4,11 +4,11 @@
 <h1 align="center">Tramdle</h1>
 <p align="center">
   <strong>Three lines. Two transfers. One Helsinki puzzle a day.</strong><br>
-  <a href="https://tramdle.emialis.chatgpt.site/"><b>Play Tramdle</b></a>
+  <a href="https://tramdle.emiliarepo.dev/"><b>Play Tramdle</b></a>
   &nbsp; · &nbsp; English &amp; suomi &nbsp; · &nbsp; New at midnight in Helsinki
 </p>
 
-[![A Sunday puzzle between Korkeasaari and Ooppera, with the harbour and a Helsinki tram behind the ticket](assets/tramdle.png)](https://tramdle.emialis.chatgpt.site/)
+[![A Sunday puzzle between Korkeasaari and Ooppera, with the harbour and a Helsinki tram behind the ticket](assets/tramdle.png)](https://tramdle.emiliarepo.dev/)
 
 ## Find the secret trip
 
