@@ -186,7 +186,7 @@ async function panel(id, extra) {
 async function share() {
   const win = outcome(p, state) === 'win';
   const hints = state.hints ? ' 💡' + state.hints : '';
-  const message = `Tramdle #${p.number} ${win ? state.guesses.length : 'X'}/6${hints}\n${shareGrid(p, state)}\nhttps://tramdle.emialis.chatgpt.site/`;
+  const message = `Tramdle #${p.number} ${win ? state.guesses.length : 'X'}/6${hints}\n${shareGrid(p, state)}\nhttps://tramdle.emiliarepo.dev/`;
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       await navigator.share({ text: message });
