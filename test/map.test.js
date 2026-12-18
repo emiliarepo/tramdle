@@ -4,7 +4,7 @@ import { checkGuess, localDay, puzzleFor } from '../dist/game.js';
 import { createSolver } from '../dist/solver.js';
 import { platformsAt, platformIndex, boarding, oneWay } from '../dist/directions.js';
 import { layout } from '../dist/map/layout.js';
-import { camera } from '../dist/map/camera.js';
+import { camera, routeVisible } from '../dist/map/camera.js';
 import { days } from '../dist/days.js';
 import { prepareTrack } from '../dist/map/tracks.js';
 import { findStops } from '../dist/map.js';
@@ -12,6 +12,15 @@ import { findStops } from '../dist/map.js';
 const sunday = localDay(Date.parse('2026-12-13T10:00:00Z'));
 const weekend = puzzleFor(sunday);
 const weekday = puzzleFor(sunday + 1);
+
+test('panning away restores the network only after the route leaves the frame', () => {
+  const segment = (x, y, u, v) => ({ points: [{ px: x, py: y }, { px: u, py: v }] });
+  const outside = segment(-100, 110, 110, -100);
+  assert.equal(routeVisible([outside], 300, 240), false);
+  assert.equal(routeVisible([segment(0, 3, 310, 3)], 300, 240), false);
+  assert.equal(routeVisible([outside, segment(-15, 60, 350, 60)], 300, 240), true);
+  assert.equal(routeVisible([segment(-50, -50, 350, 350)], 300, 240), true);
+});
 
 test('every daily map keeps the two pins clear of each other and the controls', () => {
   const service = [layout(weekday), layout(weekend)];
@@ -64,6 +73,19 @@ for (const puzzle of [weekday, weekend]) {
         for (const id of band.ids) assert.ok(used.has(key(id, a, b)), key(id, a, b));
       }
     }
+  });
+
+  test(`${name} railway runs straight through the Ilmala tram interchange`, () => {
+    const { trace, stations } = layout(puzzle);
+    const ilmala = stations.get('Ilmala');
+    const { points } = trace('E', ['Pasila', 'Huopalahti']);
+    const i = points.indexOf(ilmala);
+    assert.ok(i > 0 && i < points.length - 1);
+    const before = points[i - 1], after = points[i + 1];
+    assert.ok(before.x > ilmala.x && ilmala.x > after.x);
+    assert.ok(before.y > ilmala.y && ilmala.y > after.y);
+    assert.equal(trace('9', ['Uutiskatu', 'Ilmala']).points.at(-1), ilmala);
+    assert.ok(!ilmala.calls.includes('E'));
   });
 
   test(`${name} stop arrows follow the schedule in the permitted direction`, () => {

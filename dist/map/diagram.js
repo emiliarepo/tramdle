@@ -3,6 +3,8 @@
 // Unnamed points bend the track. Strings reuse interchanges. The order of
 // the line IDs determines the order of parallel strokes within a corridor.
 // These are drawing instructions only. All rides come from the HSL patterns.
+export const grid = 10;
+
 export function diagram(weekend) {
   const stations = new Map();
   const corridors = [];
@@ -14,7 +16,7 @@ export function diagram(weekend) {
         return stations.get(p);
       }
       const [x, y, id, side = 'e', rank = 2] = p;
-      const point = { x: x * 10, y: y * 10, id, side, rank };
+      const point = { x: x * grid, y: y * grid, id, side, rank };
       if (stations.has(id)) throw new Error('Duplicate interchange ' + id);
       if (id) stations.set(id, point);
       return point;
@@ -25,12 +27,12 @@ export function diagram(weekend) {
   }
 
   // Central Helsinki, the diagonal metro alignment and the two eastern arms.
-  track('M1 M2 9 3 6 12', [0, 0, 'Rautatientori', 'nw', 0], [8, 0],
+  track('M1 M2 3 9 6 12', [0, 0, 'Rautatientori', 'nw', 0], [8, 0],
     [14, -6, 'Helsingin yliopisto', 'nw', 1], [20, -12],
     [20, -17, 'Kaisaniemenpuisto', 'w'], [20, -24, 'Hakaniemi', 'w', 0]);
   // The return to the station turns west before the university stop.
   track('12', 'Kaisaniemenpuisto', [13, -10], [6, -10], [3, -7], [3, -3], 'Rautatientori');
-  track('M1 M2 6 7', 'Hakaniemi', [27, -31, 'Haapaniemi', 'se'],
+  track('M1 M2 7 6', 'Hakaniemi', [27, -31, 'Haapaniemi', 'se'],
     [35, -39, 'Lintulahti', 'se'], [42, -46, 'Sörnäinen', 'sw', 0]);
   track('M1 M2', 'Sörnäinen', [70, -46, 'Kalasatama', 'se', 0],
     [82, -46, 'Kulosaari', 'n', 1], [96, -46, 'Herttoniemi', 's', 1],
@@ -41,11 +43,11 @@ export function diagram(weekend) {
     [138, -66, 'Mellunmäki', 'e', 0]);
 
   // Töölö, Kallio and Arabianranta.
-  track('10 4 2 1', [-26, 14, 'Ylioppilastalo', 'sw', 0], [-26, 6, 'Lasipalatsi', 'w', 1],
+  track('4 10 2 1', [-26, 14, 'Ylioppilastalo', 'sw', 0], [-26, 6, 'Lasipalatsi', 'w', 1],
     [-26, -11, 'Kansallismuseo', 'w'], [-26, -29, 'Hesperian puisto', 'w'],
     [-26, -46, 'Ooppera', 'sw', 0]);
   track('8', [-38, -46, 'Ruusulankatu', 'w', 1], 'Ooppera');
-  track('8 1', 'Ooppera', [-16, -46, 'Kaupunginpuutarha', 'n'], [-6, -46, 'Linnanmäki (etelä)', 's'],
+  track('1 8', 'Ooppera', [-16, -46, 'Kaupunginpuutarha', 'n'], [-6, -46, 'Linnanmäki (etelä)', 's'],
     [10, -46, 'Urheilutalo', 'nw', 1], [25, -46, 'Helsinginkatu', 'ne', 1], 'Sörnäinen');
   track('1 7 8 6', 'Sörnäinen', [42, -53, 'Lautatarhankatu', 'e', 1]);
   track('1 7', 'Lautatarhankatu', [37, -58, 'Vallilan kirjasto', 'sw'],
@@ -75,19 +77,19 @@ export function diagram(weekend) {
     [137, -24], [142, -29, 'Yliskylänkulma'], [146, -33], [146, -38, 'Yliskylän keskusta', 'e', 0]);
 
   // Pasila and the one-way loops on either side of the station.
-  track('2 13 11 7 9', [0, -78, 'Pasila', 'se', 0], [13, -78, 'Asemapäällikönkatu', 'ne', 1]);
-  track('13 11 7', 'Asemapäällikönkatu', 'Velodromi');
+  track('2 11 13 7 9', [0, -78, 'Pasila', 'se', 0], [13, -78, 'Asemapäällikönkatu', 'ne', 1]);
+  track('11 13 7', 'Asemapäällikönkatu', 'Velodromi');
   track('2', 'Asemapäällikönkatu', [13, -85], [10, -88], [7, -88, 'Messukeskus', 'n', 1],
     [6, -88], [3, -85], [3, -81], 'Pasila');
   // The Maistraatintori loop is counter-clockwise. Its two legs use
   // different platforms on the shared street through West Pasila.
   // Align 11 and 13 on Pasilansilta where the two halves rejoin 2, 7 and 9.
-  track('9 13 11', [-14, -86, 'Esterinportti', 'e', 1], [-14, -84], [-8, -78], 'Pasila').shift = -1;
-  track('11 13', 'Esterinportti', [-20, -92], [-25, -92], [-29, -88],
+  track('9 11 13', [-14, -86, 'Esterinportti', 'e', 1], [-14, -84], [-8, -78], 'Pasila').shift = -1;
+  track('13 11', 'Esterinportti', [-20, -92], [-25, -92], [-29, -88],
     [-29, -82, 'Maistraatintori', 'w', 1], [-29, -76], [-23, -70], [-14, -70, 'Palkkatilanportti', 'e', 1]);
-  track('13 11 2 7', 'Palkkatilanportti', [-14, -72], [-8, -78], 'Pasila').shift = .5;
-  track('9', 'Esterinportti', [-14, -96, 'Eevanmäki', 'e'], [-14, -100], [-18, -104],
-    [-21, -104, 'Uutiskatu', 's'], [-28, -104, 'Ilmala', 'w', 0]);
+  track('11 13 2 7', 'Palkkatilanportti', [-14, -72], [-8, -78], 'Pasila').shift = .5;
+  track('9', 'Esterinportti', [-14, -95, 'Eevanmäki', 'e'], [-14, -97],
+    [-21, -104, 'Uutiskatu', 'sw'], [-25, -108], [-25, -118, 'Ilmala', 'ne', 0]);
   track('7 2', 'Palkkatilanportti', [-14, -68], [-17, -65, 'Eläintarha', 's', 1]);
   track('9', 'Asemapäällikönkatu', [16, -75, 'Jämsänkatu', 'sw'], [19, -72],
     [19, -69, 'Pasilan konepaja', 'w'], [19, -64, 'Kotkankatu', 'w'],
@@ -117,9 +119,9 @@ export function diagram(weekend) {
 
   // Katajanokka and southern Helsinki.
   track('3 6', 'Ylioppilastalo', [-18, 6], [-6, 6], 'Rautatientori');
-  track('5 7', 'Rautatientori', [7, 7, 'Mikonkatu', 'ne'], [14, 14, 'Aleksanterinkatu', 's', 1]);
-  track('4 2', 'Ylioppilastalo', 'Aleksanterinkatu');
-  track('7 5 4 2', 'Aleksanterinkatu', [36, 14, 'Senaatintori', 'se', 0]);
+  track('7 5', 'Rautatientori', [7, 7, 'Mikonkatu', 'ne'], [14, 14, 'Aleksanterinkatu', 's', 1]);
+  track('2 4', 'Ylioppilastalo', 'Aleksanterinkatu');
+  track('7 5 2 4', 'Aleksanterinkatu', [36, 14, 'Senaatintori', 'se', 0]);
   track('7', 'Senaatintori', [36, 6, 'Hallituskatu'], [36, -1, 'Kansallisarkisto'],
     [36, -8, 'Snellmaninkatu'], 'Hakaniemi');
   track('5 4', 'Senaatintori', [48, 14, 'Ritarihuone', 'n'], [60, 14, 'Tove Janssonin p.', 's'],
@@ -131,8 +133,8 @@ export function diagram(weekend) {
     [36, 43, 'Olympiaterminaali', 'e', 0]);
   track('10', 'Ylioppilastalo', [-19, 21, 'Kolmikulma', 'ne'], [-12, 28, 'Johanneksenkirkko', 'ne'],
     [-5, 35, 'Tarkk´ampujankatu', 'e', 1]);
-  track('1 6 3', [-31, 26, 'Fredrikinkatu', 'w', 1], [-26, 21, 'Erottaja', 'w'], 'Ylioppilastalo');
-  track(weekend ? '3' : '1 3', 'Fredrikinkatu', [-31, 32, 'Iso Roobertinkatu'],
+  track('1 3 6', [-31, 26, 'Fredrikinkatu', 'w', 1], [-26, 21, 'Erottaja', 'w'], 'Ylioppilastalo');
+  track(weekend ? '3' : '3 1', 'Fredrikinkatu', [-31, 32, 'Iso Roobertinkatu'],
     [-31, 38, 'Viiskulma', 'e', 1], [-31, 44, 'Eiran sairaala', 'e', 1]);
   track('3', 'Eiran sairaala', [-25, 50], [-10, 50, 'Kapteeninkatu', 's'],
     [10, 50, 'Neitsytpolku', 's'], [24, 50, 'Kaivopuisto', 'n', 1], [29, 50], 'Olympiaterminaali');
@@ -149,9 +151,9 @@ export function diagram(weekend) {
     track('1', 'Huutokonttori', [-62, 33, 'Hietalahti', 's'], [-58, 33], 'Hietalahdentori');
     track('1', 'Hietalahdentori', [-62, 26, 'Kalevankatu', 'n'], 'Huutokonttori');
   }
-  track('7 9', 'Huutokonttori', [-69, 22, 'Länsilinkki'], [-69, 16], [-61, 8, 'Ruoholahden villat', 'ne']);
-  track('5 7 9', 'Ruoholahden villat', [-53, 0, 'Kamppi', 'n', 0]);
-  track('M1 M2 5 9 7', 'Kamppi', [-40, 0, 'Simonkatu', 's'], 'Rautatientori');
+  track('9 7', 'Huutokonttori', [-69, 22, 'Länsilinkki'], [-69, 16], [-61, 8, 'Ruoholahden villat', 'ne']);
+  track('9 7 5', 'Ruoholahden villat', [-53, 0, 'Kamppi', 'n', 0]);
+  track('M1 M2 9 7 5', 'Kamppi', [-40, 0, 'Simonkatu', 's'], 'Rautatientori');
   track('5', 'Ruoholahden villat', [-74, 8, 'Itämerenkatu', 's'], [-80, 8], [-88, 0, 'Ruoholahti', 'n', 0]);
   track('M1 M2', 'Ruoholahti', 'Kamppi');
   track('5', 'Ruoholahti', [-88, 13, 'Kaapelitehdas', 'w'], [-88, 25, 'Crusellinsilta', 'w'],
@@ -159,19 +161,22 @@ export function diagram(weekend) {
   track('9', 'Huutokonttori', [-72, 36], [-79, 36, 'Välimerenkatu', 'n'], 'Saukonkatu');
   track('9 5', 'Saukonkatu', [-88, 44, 'Kanariankatu', 'w']);
   if (!weekend) track('5', 'Kanariankatu', [-94, 50, 'Tahitinkatu', 'w', 1]);
-  track(weekend ? '5 9' : '9', 'Kanariankatu', [-88, 49], [-84, 53], 'Länsiterminaali 2');
+  track(weekend ? '9 5' : '9', 'Kanariankatu', [-88, 49], [-84, 53], 'Länsiterminaali 2');
 
   // West Metro, the coastal railway, the Ring Rail Line and the main line.
   track('M1 M2', 'Ruoholahti', [-102, 0, 'Lauttasaari', 's', 1], [-114, 0, 'Koivusaari', 'n'],
     [-126, 0, 'Keilaniemi', 's', 0], [-131, 0], [-143, -12, 'Aalto-yliopisto', 'w', 0],
     [-154, -23], [-164, -23, 'Tapiola', 'n', 0]);
   track('M1', 'Tapiola', [-173, -23, 'Urheilupuisto', 's'], [-182, -23, 'Niittykumpu', 'n'],
-    [-192, -23, 'Matinkylä', 's', 1], [-202, -23, 'Finnoo', 'n'], [-211, -23, 'Kaitaa', 's'],
-    [-219, -23], [-224, -18, 'Soukka', 'se'], [-230, -12, 'Espoonlahti', 'nw'],
-    [-237, -5, 'Kivenlahti', 'w', 0]);
+    [-185, -23], [-192, -16, 'Matinkylä', 'ne', 1], [-200, -8, 'Finnoo', 'sw'],
+    [-206, -2], [-211, -2, 'Kaitaa', 'n'], [-218, -2, 'Soukka', 's'],
+    [-220, -2], [-228, -10, 'Espoonlahti', 'ne'], [-233, -15], [-237, -15, 'Kivenlahti', 'w', 0]);
 
   track('A E I P K', 'Rautatientori', 'Pasila');
-  track('A E I P', 'Pasila', [-4, -82], [-4, -98], [-14, -108], [-24, -108], 'Ilmala', [-33, -109], [-33, -118], [-38, -123],
+  // Both branches leave Pasila on the same axis. Tram 9 meets the
+  // western diagonal at Ilmala without bending the railway.
+  const fork = [0, -93];
+  track('A E I P', 'Pasila', fork, 'Ilmala', [-30, -123],
     [-55, -123, 'Huopalahti', 'sw', 0]);
   track('A E', 'Huopalahti', [-73, -123, 'Valimo', 'n'], [-92, -123, 'Pitäjänmäki', 'n'],
     [-115, -123, 'Mäkkylä', 'n'], [-139, -123, 'Leppävaara', 'nw', 0]);
@@ -179,7 +184,7 @@ export function diagram(weekend) {
     [-176, -123, 'Kauniainen', 'n'], [-188, -123, 'Koivuhovi', 's'],
     [-199, -123, 'Tuomarila', 'n'], [-210, -123, 'Espoo', 's', 0],
     [-223, -123, 'Kauklahti', 'w', 1]);
-  track('I P K', 'Pasila', [0, -93], [9, -102, 'Käpylä', 'se', 1], [16, -109],
+  track('I P K', 'Pasila', fork, [9, -102, 'Käpylä', 'se', 1], [16, -109],
     [16, -123, 'Oulunkylä', 'se', 0], [16, -133, 'Pukinmäki'], [16, -143, 'Malmi', 'e', 0],
     [16, -153, 'Tapanila'], [16, -163, 'Puistola'], [16, -173, 'Tikkurila', 'e', 0],
     [16, -183, 'Hiekkaharju', 'e', 1]);

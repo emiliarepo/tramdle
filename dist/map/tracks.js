@@ -62,7 +62,10 @@ export function drawTracks(ctx, corridors, focus, scale, color) {
     // At crossings without an interchange, separate the overpass in white.
     if (band.ids.includes('A') || band.ids.includes('M1') || band.ids.join() === '9' ||
         band.points[0].id === 'Velodromi' && band.ids.includes('11')) {
+      // Stop the casing at the junction so it cannot erase adjacent lanes.
+      ctx.lineCap = 'butt';
       stroke(ctx, band, 0, pitch * (band.colors.length - 1) + size + 2.8, color('map-land'));
+      ctx.lineCap = 'round';
     }
     band.colors.forEach((value, i) => stroke(ctx, band, (i - anchor) * pitch, size, value));
   }

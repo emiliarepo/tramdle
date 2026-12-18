@@ -9,6 +9,7 @@ The map is a schematic. A long street can shrink to free up space for an interch
 - A and B mark the daily endpoints. In a saved trip, 1 and 2 mark the transfers.
 - Selecting a stop opens its departures by platform. Searching for an exact code moves that platform to the top. An arrival-only code stays visible even when the return service boards elsewhere.
 - Colour identifies the service. When several trains or metros share a track, they share one stroke. Selecting a line reveals its individual stops.
+- While following a line or trip, grey dots and names give context on nearby streets. Pan away from the route to see the local network in colour. Use the button at the top left to return to the same direction or trip.
 
 ## From calls to curves
 
@@ -18,7 +19,9 @@ The map is a schematic. A long street can shrink to free up space for an interch
 4. [Framing](../dist/map/camera.js) keeps the endpoints clear of controls. [Labels](../dist/map/labels.js) place the marked stops first, followed by major stations, route numbers and local stops as space allows. Longer names can wrap or use a short leader line.
 5. [The map panel](../dist/map.js) uses the same service patterns as [the solver](solver.md). Selecting a direction, viewing a guess or searching a platform changes the view without changing the puzzle.
 
-After changing service data, run `npm test`. The [map tests](../test/map.test.js) check weekday and weekend coverage, scheduled use of every drawn segment, one-way stops and endpoint visibility. Review the central junctions in both themes and on a phone as well.
+The coast uses the same grid as the tracks. Keep platforms clear of the shore and leave water between bridgeheads. The [shoreline tests](../test/coast.test.js) check every station and the set of crossings on both calendars.
+
+After changing service data or coordinates, run `npm test`. The [map tests](../test/map.test.js) check weekday and weekend coverage, scheduled use of every drawn segment, one-way stops and endpoint visibility. Review the central junctions in both themes and on a phone as well.
 
 ## Design references
 

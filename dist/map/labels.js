@@ -1,19 +1,22 @@
 import { lineColor, lineInk } from '../livery.js';
 import { lineName } from '../game.js';
+import { crosses } from './camera.js';
+import { grid } from './diagram.js';
 
 // Line numbers sit alongside long, uninterrupted runs. Omit a group when
 // the current zoom leaves too little room for all of its badges.
 const plates = [
-  [5, -46, 'n', '8 1'], [58, -46, 's', 'M1 M2'], [55, -24, 's', '12'],
-  [70, -58, 'e', '11 13'], [34, -60, 'w', '1 7'], [52, -81, 'e', '8 6'],
-  [0, -37, 'w', 'A E I P K'], [-26, -20, 'e', '10 4 2 1'],
-  [24, -78, 's', '13 11 7'], [19, -62, 'w', '9'], [10, -55, 'e', '3'],
-  [-25, -77, 'n', '11 13'], [-22, -65, 's', '7 3 2'], [-12, 6, 's', '3 6'],
-  [-14, -97, 'w', '9'], [35, -38, 'se', '6 7'], [18, -11, 'e', '9 3 6 12'],
+  [5, -46, 'n', '1 8'], [58, -46, 's', 'M1 M2'], [55, -24, 's', '12'],
+  [70, -58, 'e', '11 13'], [34, -62, 'w', '1 7'], [52, -81, 'e', '8 6'],
+  [0, -37, 'w', 'A E I P K'], [-26, -20, 'e', '4 10 2 1'],
+  [24, -78, 's', '11 13 7'], [19, -62, 'w', '9'], [10, -55, 'e', '3'],
+  [-29, -79, 'e', '13 11'], [-22, -65, 's', '7 3 2'], [-12, 6, 's', '3 6'],
+  [-25, -113, 'w', '9'], [33, -37, 'se', '7 6'], [20, -14, 'e', '3 9 6 12'],
+  [-42, -123, 's', 'A E I P'], [16, -115, 'e', 'I P K'],
   [104, -24, 's', '11 12'], [34, -99, 'w', '1'], [-41, -65, 's', '4 7'],
   [-40, -87, 'e', '10'], [36, -4, 'e', '7'], [10, -37, 'w', '3 9'],
-  [-3, 14, 's', '4 2'], [55, 14, 'n', '5 4'], [36, 36, 'e', '2'],
-  [-31, 35, 'w', '3'], [-51, 41, 'e', '6'], [-69, 26, 'e', '7 9'],
+  [-3, 14, 's', '2 4'], [55, 14, 'n', '5 4'], [36, 36, 'e', '2'],
+  [-31, 35, 'w', '3'], [-51, 41, 'e', '6'], [-69, 26, 'e', '9 7'],
   [-88, 21, 'w', '5'], [-109, 0, 's', 'M1 M2'], [-183, -23, 's', 'M1'],
   [140, -46, 'n', 'M1'], [135, -63, 'nw', 'M2'], [118, -72, 'w', '15'],
   [63, -123, 's', '15'], [-143, -70, 'w', '15'], [-111, -123, 'n', 'A E'],
@@ -23,18 +26,6 @@ const plates = [
 
 const overlaps = (a, b, d) => a.x < b.x + b.w + d && a.x + a.w + d > b.x &&
   a.y < b.y + b.h + d && a.y + a.h + d > b.y;
-
-// A segment intersects a label iff no axis of the rectangle or normal of
-// the segment separates them. Include the width of the entire track bundle.
-function crosses(b, segment) {
-  const { a, z, pad } = segment;
-  const x = b.x + b.w / 2, y = b.y + b.h / 2;
-  const w = b.w / 2 + pad, h = b.h / 2 + pad;
-  if (Math.abs(a.px + z.px - 2 * x) > 2 * w + Math.abs(a.px - z.px)) return false;
-  if (Math.abs(a.py + z.py - 2 * y) > 2 * h + Math.abs(a.py - z.py)) return false;
-  const nx = z.py - a.py, ny = a.px - z.px;
-  return Math.abs((x - a.px) * nx + (y - a.py) * ny) <= Math.abs(nx) * w + Math.abs(ny) * h;
-}
 
 function position(s, side, w, h, gap) {
   const x = s.px + (side.includes('w') ? -w - s.rx - gap : side.includes('e') ? s.rx + gap : -w / 2);
@@ -77,14 +68,15 @@ export function drawLabels(ctx, scene) {
   const inFrame = b => b.x > 4 && b.y > 4 && b.x + b.w < width - 4 && b.y + b.h < height - 4;
   const controls = [{ x: width - 53, y: 1, w: 53, h: 134 }, { x: 0, y: height - 25, w: 148, h: 25 },
     { x: width - 53, y: height - 53, w: 53, h: 53 }];
+  if (scene.away) controls.push({ x: 0, y: 0, w: 180, h: 54 });
   obstacles.push(...controls);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  function name(s) {
+  function name(s, muted = false) {
     const key = markers.has(s.id);
-    const bold = key || s.rank === 0;
-    const px = (key ? 15 : bold ? 14 : 12.5) - (scale < .42 ? 1.5 : 0);
+    const bold = key || (!muted && s.rank === 0);
+    const px = muted ? 12 : (key ? 15 : bold ? 14 : 12.5) - (scale < .42 ? 1.5 : 0);
     ctx.font = (key ? 850 : bold ? 780 : 620) + ' ' + px + 'px "DM Sans", sans-serif';
     const measure = t => Math.ceil(ctx.measureText(t).width) + 2;
     const w = measure(s.id), h = px + 3;
@@ -100,7 +92,7 @@ export function drawLabels(ctx, scene) {
         const b = position(s, side, w, h, gap);
         if (conflicts(b) || obstacles.some(rect => overlaps(b, rect, 2))) continue;
         if (!tracks.some(t => crosses(b, t))) return write(b);
-        if (key || bold && scale > .2 || s.rank === 1 && scale >= 1) {
+        if (!muted && (key || bold && scale > .2 || s.rank === 1 && scale >= 1)) {
           const score = cost(b) + (gap === 12 ? .5 : 0);
           if (score < minCost) { fallback = b; minCost = score; }
         }
@@ -150,7 +142,7 @@ export function drawLabels(ctx, scene) {
       }
       ctx.lineWidth = key ? 5 : 3.6;
       ctx.strokeStyle = color('map-halo');
-      ctx.fillStyle = bold ? color('ink') : color('map-text');
+      ctx.fillStyle = muted ? color('map-context') : bold ? color('ink') : color('map-text');
       const x = b.x + b.w / 2;
       (b.parts ?? [s.id]).forEach((part, i) => {
         const y = b.y + h * (i + .5) + .75;
@@ -167,7 +159,7 @@ export function drawLabels(ctx, scene) {
       if (scale < .42 && ids.length > 2) continue;
       const widths = ids.map(id => lineName(id, puzzle).length > 1 ? 26 : 20);
       const w = widths.reduce((a, b) => a + b + 2, -2);
-      const anchor = { ...project(x * 10, y * 10), rx: 0, ry: 0 };
+      const anchor = { ...project(x * grid, y * grid), rx: 0, ry: 0 };
       const box = position(anchor, side, w, 19, 5 + pitch * new Set(ids.map(lineColor)).size / 2);
       if (!inFrame(box) || obstacles.some(b => overlaps(b, box, 5)) ||
           labels.some(b => overlaps(b, box, 5)) || tracks.some(t => crosses(box, t))) continue;
@@ -194,5 +186,32 @@ export function drawLabels(ctx, scene) {
   if (!selected && scale > .32) signs();
   for (const s of other) if (s.rank === 1 && (selected || scale > .37)) name(s);
   for (const s of other) if (s.rank === 2 && (selected || scale > .78)) name(s);
+
+  // Give the highlighted line first choice of space. Quiet landmarks on
+  // other streets should never look like extra calls on this line.
+  if (selected && scale > .28) {
+    const nearby = [];
+    for (const s of stops) {
+      if (markers.has(s.id) || selected.has(s.id)) continue;
+      if (s.rank === 1 && scale < .58 || s.rank === 2 && scale < 1.1) continue;
+      const dot = { x: s.px - 3, y: s.py - 3, w: 6, h: 6 };
+      if (tracks.some(t => crosses(dot, { ...t, pad: t.pad + 9 })) ||
+          labels.some(b => overlaps(b, dot, 4)) || obstacles.some(b => overlaps(b, dot, 3))) continue;
+      s.rx = s.ry = 3;
+      obstacles.push(dot);
+      nearby.push(s);
+      ctx.beginPath();
+      ctx.arc(s.px, s.py, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = color('map-land');
+      ctx.fill();
+      ctx.strokeStyle = color('map-context-dot');
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    for (const { points } of scene.background ?? []) {
+      for (let i = 1; i < points.length; i++) tracks.push({ a: points[i - 1], z: points[i], pad: 2 });
+    }
+    for (const s of nearby.sort((a, b) => a.rank - b.rank)) name(s, true);
+  }
   return labels;
 }
